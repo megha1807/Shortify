@@ -1,0 +1,6 @@
+.env
+*.exe
+*.out
+node_modules/
+dist/
+.vscode/
