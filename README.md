@@ -10,7 +10,13 @@ Shortify generates short links with optional custom aliases and expiration times
 
 ## Screenshots
 
+**Home — Shorten & recent links**
+
 ![Shortify home](docs/home.png)
+
+**Per-link analytics (`/l/:code`)**
+
+![Shortify analytics](docs/analytics.png)
 
 ---
 
@@ -60,7 +66,8 @@ Shortify/
 ├── .gitignore
 ├── README.md
 ├── docs/
-│   └── home.png                     # UI screenshot
+│   ├── analytics.png                # Per-link analytics view screenshot
+│   └── home.png                     # Home UI screenshot
 ├── backend/
 │   ├── .env.example                 # Sample environment configuration
 │   ├── go.mod
