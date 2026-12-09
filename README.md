@@ -1,6 +1,8 @@
 # Shortify
 
-A lightweight URL shortener and click analytics application built with **Go (Gin)**, **PostgreSQL (`pgx`)**, and **React (Vite)**.
+[![CI](https://github.com/megha1807/Shortify/actions/workflows/ci.yml/badge.svg)](https://github.com/megha1807/Shortify/actions/workflows/ci.yml)
+
+A URL shortener and click analytics application built with **Go (Gin)**, **PostgreSQL (`pgx`)**, and **React (Vite)**.
 
 Shortify generates short links with optional custom aliases and expiration times, serves `302` redirects backed by an in-process TTL cache, enforces per-IP fixed-window rate limits, and records click telemetry asynchronously via a buffered channel and worker pool.
 
@@ -48,9 +50,11 @@ Client / Browser
 
 ```text
 Shortify/
+├── .github/workflows/ci.yml         # Go test/vet/build + Vite build CI
 ├── .gitignore
 ├── README.md
 ├── backend/
+│   ├── .env.example                 # Sample environment configuration
 │   ├── go.mod
 │   ├── go.sum
 │   ├── cmd/api/
@@ -58,9 +62,11 @@ Shortify/
 │   └── internal/
 │       ├── analytics/
 │       │   ├── recorder.go          # Buffered channel + worker pool click writer
-│       │   └── useragent.go         # Dependency-free device & browser parser
+│       │   ├── useragent.go         # Dependency-free device & browser parser
+│       │   └── useragent_test.go
 │       ├── cache/
-│       │   └── cache.go             # Concurrent bounded in-memory TTL cache
+│       │   ├── cache.go             # Concurrent bounded in-memory TTL cache
+│       │   └── cache_test.go
 │       ├── config/
 │       │   └── config.go            # Environment configuration loader
 │       ├── database/
@@ -70,7 +76,8 @@ Shortify/
 │       │   ├── link.go              # Create, Get, and Analytics handlers
 │       │   └── redirect.go          # 302 redirect & async event dispatch
 │       ├── middleware/
-│       │   └── ratelimit.go         # Fixed-window per-IP rate limiter + cleanup
+│       │   ├── ratelimit.go         # Fixed-window per-IP rate limiter + cleanup
+│       │   └── ratelimit_test.go
 │       ├── models/
 │       │   └── models.go            # Domain & JSON response structs
 │       ├── repository/
@@ -80,7 +87,8 @@ Shortify/
 │       ├── services/
 │       │   └── link_service.go      # Validation, cache resolution, analytics
 │       └── shortcode/
-│           └── shortcode.go         # Base62 generator & alias validator
+│           ├── shortcode.go         # Base62 generator & alias validator
+│           └── shortcode_test.go
 └── frontend/
     ├── index.html
     ├── package.json
@@ -138,6 +146,22 @@ Open `http://localhost:5173`. Vite proxies `/api/*` and `/health` requests to `h
 
 ---
 
+## Running Tests & Builds
+
+```bash
+# Backend static analysis, unit tests, and build
+cd backend
+go vet ./...
+go test -v ./...
+go build ./...
+
+# Frontend production build
+cd frontend
+npm run build
+```
+
+---
+
 ## API Reference
 
 | Method | Path | Description |
@@ -156,11 +180,48 @@ curl -X POST http://localhost:8080/api/v1/links \
   -d '{"url":"https://example.com/some/very/long/path","alias":"example","expires_in_hours":24}'
 ```
 
+Response (`201 Created`):
+
+```json
+{
+  "code": "example",
+  "short_url": "http://localhost:8080/example",
+  "original_url": "https://example.com/some/very/long/path",
+  "click_count": 0,
+  "expires_at": "2026-12-10T11:00:00Z",
+  "created_at": "2026-12-09T11:00:00Z"
+}
+```
+
+### Link Analytics
+
+```bash
+curl "http://localhost:8080/api/v1/links/example/analytics?days=7"
+```
+
+Response (`200 OK`):
+
+```json
+{
+  "code": "example",
+  "window_days": 7,
+  "total_clicks": 2,
+  "clicks_in_window": 2,
+  "unique_visitors": 1,
+  "clicks_per_day": [
+    { "date": "2026-12-09", "count": 2 }
+  ],
+  "top_referrers": [{ "name": "Direct / unknown", "count": 2 }],
+  "devices": [{ "name": "Desktop", "count": 2 }],
+  "browsers": [{ "name": "Chrome", "count": 2 }]
+}
+```
+
 ---
 
 ## Configuration
 
-All settings are configured via environment variables with development defaults in [`backend/internal/config/config.go`](backend/internal/config/config.go):
+All settings are configured via environment variables (see [`backend/.env.example`](backend/.env.example)) with defaults in [`backend/internal/config/config.go`](backend/internal/config/config.go):
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
