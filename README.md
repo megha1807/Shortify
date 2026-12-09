@@ -8,6 +8,12 @@ Shortify generates short links with optional custom aliases and expiration times
 
 ---
 
+## Screenshots
+
+![Shortify home](docs/home.png)
+
+---
+
 ## Features
 
 - **Link Shortening & Aliases**: Generates 7-character base62 short codes (`crypto/rand`) or accepts custom aliases (`3–32` characters, `[a-zA-Z0-9_-]`) with reserved-route protection (`api`, `health`, `admin`) and loop prevention.
@@ -53,6 +59,8 @@ Shortify/
 ├── .github/workflows/ci.yml         # Go test/vet/build + Vite build CI
 ├── .gitignore
 ├── README.md
+├── docs/
+│   └── home.png                     # UI screenshot
 ├── backend/
 │   ├── .env.example                 # Sample environment configuration
 │   ├── go.mod
